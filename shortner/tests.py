@@ -1,5 +1,5 @@
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from .models import Url
@@ -37,8 +37,27 @@ class UrlAccessControlTests(TestCase):
 
     def test_dono_pode_excluir(self):
         self.client.login(username='dono', password='senha-de-teste-123')
-        self.client.get(reverse('delete_url', args=['abc']))
+        self.client.post(reverse('delete_url', args=['abc']))
         self.assertFalse(Url.objects.filter(shortned_url='abc').exists())
+
+    def test_excluir_por_get_nao_apaga(self):
+        self.client.login(username='dono', password='senha-de-teste-123')
+        resp = self.client.get(reverse('delete_url', args=['abc']))
+        self.assertEqual(resp.status_code, 405)
+        self.assertTrue(Url.objects.filter(shortned_url='abc').exists())
+
+    def test_excluir_sem_csrf_e_recusado(self):
+        client = Client(enforce_csrf_checks=True)
+        client.login(username='dono', password='senha-de-teste-123')
+        resp = client.post(reverse('delete_url', args=['abc']))
+        self.assertEqual(resp.status_code, 403)
+        self.assertTrue(Url.objects.filter(shortned_url='abc').exists())
+
+    def test_home_usa_formulario_para_apagar(self):
+        self.client.login(username='dono', password='senha-de-teste-123')
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('csrfmiddlewaretoken', html)
+        self.assertNotIn('href="' + reverse('delete_url', args=['abc']) + '"', html)
 
     def test_link_inexistente_da_404(self):
         self.client.login(username='dono', password='senha-de-teste-123')

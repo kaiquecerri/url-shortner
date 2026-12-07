@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponseRedirect
+from django.views.decorators.http import require_POST
 from django.urls import reverse
 from .forms import UrlForm
 from .models import Url
@@ -41,6 +42,7 @@ def edit_url(request, shortned_url):
     return render(request, 'shortner/edit_url.html', context)
 
 @login_required
+@require_POST  # excluir muda dados: nunca por GET (link/imagem de terceiros poderia disparar)
 def delete_url(request, shortned_url):
     # só o dono do link pode excluir; link inexistente ou de outra pessoa -> 404
     url = get_object_or_404(Url, shortned_url=shortned_url, owner=request.user)

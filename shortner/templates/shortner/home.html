@@ -38,11 +38,17 @@
         class="btn btn-active btn-info flex-1"
         >Editar</a
       >
-      <a
-        href="{% url 'delete_url' url.shortned_url %}"
-        class="btn btn-active btn-error flex-1"
-        >Apagar</a
+      <form
+        method="post"
+        action="{% url 'delete_url' url.shortned_url %}"
+        class="flex flex-1"
+        onsubmit="return confirm('Apagar este link?')"
       >
+        {% csrf_token %}
+        <button type="submit" class="btn btn-active btn-error w-full">
+          Apagar
+        </button>
+      </form>
     </div>
   </section>
   {% endfor %}

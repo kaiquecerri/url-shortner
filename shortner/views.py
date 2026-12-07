@@ -1,5 +1,5 @@
-from django.shortcuts import render
-from django.http import HttpResponseRedirect, Http404
+from django.shortcuts import render, get_object_or_404
+from django.http import HttpResponseRedirect
 from django.urls import reverse
 from .forms import UrlForm
 from .models import Url
@@ -27,38 +27,30 @@ def create_url(request):
 
 @login_required
 def edit_url(request, shortned_url):
-    url = Url.objects.get(shortned_url=shortned_url)
-    if url:
-        if request.method != 'POST':
-            form = UrlForm(instance=url)
-        else:
-            form = UrlForm(instance=url, data=request.POST)
-            if form.is_valid():
-                form.save()
-                return HttpResponseRedirect(reverse('home'))
-
-        context = {'url':url,'form':form}
-        return render(request, 'shortner/edit_url.html', context)
+    # só o dono do link pode editar; link inexistente ou de outra pessoa -> 404
+    url = get_object_or_404(Url, shortned_url=shortned_url, owner=request.user)
+    if request.method != 'POST':
+        form = UrlForm(instance=url)
     else:
-        raise Http404
+        form = UrlForm(instance=url, data=request.POST)
+        if form.is_valid():
+            form.save()
+            return HttpResponseRedirect(reverse('home'))
+
+    context = {'url': url, 'form': form}
+    return render(request, 'shortner/edit_url.html', context)
 
 @login_required
 def delete_url(request, shortned_url):
-    url = Url.objects.get(shortned_url=shortned_url)
-    if url:
-        url.delete()
-        return HttpResponseRedirect(reverse('home'))
-    else:
-        raise Http404
+    # só o dono do link pode excluir; link inexistente ou de outra pessoa -> 404
+    url = get_object_or_404(Url, shortned_url=shortned_url, owner=request.user)
+    url.delete()
+    return HttpResponseRedirect(reverse('home'))
 
 def acess_url(request, shortned_url):
-    url = Url.objects.get(shortned_url=shortned_url)
-    if url:
-        destination = url.original_url.strip()
-        if not destination.startswith(('http://', 'https://')):
-            destination = f'https://{destination}'
-        return HttpResponseRedirect(destination)
-    else:
-        raise Http404
-
-
+    # público: qualquer pessoa pode acessar o link curto; inexistente -> 404
+    url = get_object_or_404(Url, shortned_url=shortned_url)
+    destination = url.original_url.strip()
+    if not destination.startswith(('http://', 'https://')):
+        destination = f'https://{destination}'
+    return HttpResponseRedirect(destination)

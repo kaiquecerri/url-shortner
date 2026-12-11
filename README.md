@@ -1,191 +1,94 @@
-# 🔗 URL Shortener (Encurtador de URLs)
+[🇧🇷 Português](README.pt-BR.md) · 🇺🇸 English
 
-Um encurtador de links desenvolvido em **Python** com **Django**, permitindo que usuários criem, editem, excluam e redirecionem URLs encurtadas de forma personalizada. A interface conta com suporte a estilização moderna utilizando **Tailwind CSS** e componentes **DaisyUI**.
+# 🔗 URL Shortener
 
----
+A URL shortener built with **Python** and **Django**. Users sign up, then create, edit, delete and share short links with custom slugs. The interface is styled with **Tailwind CSS** and **DaisyUI**.
 
-## 📌 Para Que Serve?
+**Live demo:** https://url-shortner-rm9t.onrender.com/
+> It runs on a free Render instance, so the first request after a period of inactivity can take a while. The interface is in Portuguese.
 
-O projeto permite transformar URLs longas em links curtos e personalizados. Cada usuário cadastrado possui sua própria área para gerenciar seus links.
+![Dashboard with the user's links](docs/screenshots/03-dashboard.png)
 
-### ✨ Principais Funcionalidades:
-- **Autenticação de Usuários:**
-  - Cadastro de nova conta (`/user/register`)
-  - Login de usuários (`/user/login`)
-  - Logout (`/user/logout`)
-- **Gerenciamento de URLs:**
-  - Listagem de URLs criadas exclusivamente pelo usuário autenticado.
-  - Criação de links encurtados customizados (definindo nome, URL original e slug encurtado).
-  - Edição de URLs já criadas.
-  - Exclusão de URLs.
-- **Redirecionamento Rápido:**
-  - Acesso ao link encurtado via `/acess_url/<slug>` com redirecionamento automático para a URL original.
-- **Painel Administrativo:**
-  - Interface administrativa completa do Django (`/admin`).
+## Features
 
----
+- **User accounts:** sign up (`/user/register`), log in (`/user/login`) and log out (`/user/logout`).
+- **Link management:** each user only sees and manages their own links. Create a link with a name, the original URL and a custom slug, edit it, or delete it (deletion requires a POST with a CSRF token).
+- **Redirects:** `/acess_url/<slug>/` redirects straight to the original URL.
+- **Admin panel:** the Django admin at `/admin`.
 
-## 🛠️ Tecnologias Utilizadas
+| Login | New link |
+|---|---|
+| ![Login](docs/screenshots/01-login.png) | ![Create link](docs/screenshots/04-create.png) |
 
-- **Backend:** [Python](https://www.python.org/) (3.10+) & [Django](https://www.djangoproject.com/)
-- **Banco de Dados:** SQLite (padrão de desenvolvimento do Django)
-- **Frontend & Estilização:**
-  - Django Templates (HTML5)
-  - [Tailwind CSS](https://tailwindcss.com/) (v4)
-  - [DaisyUI](https://daisyui.com/) (v5)
-  - [Node.js](https://nodejs.org/) & npm (para compilação dos assets CSS)
+## Tech stack
 
----
+- **Backend:** Python 3.10+ and Django
+- **Database:** SQLite locally, PostgreSQL in production (via `DATABASE_URL` and `dj-database-url`)
+- **Frontend:** Django templates, Tailwind CSS v4, DaisyUI v5 (Node.js/npm only to compile the CSS)
+- **Production:** Gunicorn + WhiteNoise, deployed on Render
 
-## 📋 Pré-requisitos
+## Running locally
 
-Antes de começar, certifique-se de ter instalado em sua máquina:
-- **[Python](https://www.python.org/downloads/)** (versão 3.10 ou superior)
-- **[Node.js](https://nodejs.org/)** (versão 18 ou superior) e **npm**
-- **Git** (opcional, para controle de versão)
+Requirements: Python 3.10+ and Node.js 18+.
 
----
-
-## 🚀 Como Rodar Localmente
-
-Siga o passo a passo abaixo para configurar e executar o projeto no seu computador:
-
-### 1. Configurar o Ambiente Virtual (Python)
-
-Crie e ative um ambiente virtual para isolar as dependências:
-
-**No Windows (PowerShell):**
 ```powershell
+# 1) Virtual environment and Python dependencies
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-```
-*(Caso já exista a pasta `shorner-env`, basta ativá-la com `.\shorner-env\Scripts\Activate.ps1`)*
-
-**No Linux / macOS:**
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
----
-
-### 2. Instalar as Dependências do Python
-
-Com o ambiente virtual ativado:
-
-```bash
 pip install -r requirements.txt
-```
 
----
-
-### 4. Executar as Migrações do Banco de Dados
-
-Crie as tabelas no banco de dados SQLite:
-
-```bash
+# 2) Database
 python manage.py migrate
-```
 
----
-
-### 5. (Opcional) Criar um Superusuário Administrador
-
-Para acessar o Django Admin (`/admin`), crie um superusuário:
-
-```bash
+# 3) (optional) admin user for /admin
 python manage.py createsuperuser
-```
-*Preencha o nome de usuário, e-mail e senha conforme solicitado.*
 
----
-
-### 6. Instalar as Dependências do Frontend (Node.js)
-
-Instale os pacotes necessários para o Tailwind CSS e DaisyUI:
-
-```bash
+# 4) Frontend dependencies and CSS
 npm install
-```
+npm run build:css
 
----
-
-### 7. Compilar o CSS
-
-Gere o arquivo `output.css` a partir do `theme/input.css`:
-
-- **Modo de desenvolvimento (observando alterações):**
-  ```bash
-  npm run dev:css
-  ```
-- **Ou build único de produção (minificado):**
-  ```bash
-  npm run build:css
-  ```
-
----
-
-### 8. Iniciar o Servidor Django
-
-Em um terminal com a venv ativada, inicie a aplicação:
-
-```bash
+# 5) Start the server
 python manage.py runserver
 ```
-*(Ou utilize o atalho configurado no `package.json`: `npm run dev`)*
 
----
+On Linux/macOS, activate the environment with `source venv/bin/activate`.
 
-### 9. Acessar a Aplicação
+Open http://127.0.0.1:8000/. While working on the styles, `npm run dev:css` recompiles the CSS on every change.
 
-Abra o seu navegador web e acesse:
-- **Página Inicial / Gerenciamento:** [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-- **Cadastro:** [http://127.0.0.1:8000/user/register](http://127.0.0.1:8000/user/register)
-- **Login:** [http://127.0.0.1:8000/user/login](http://127.0.0.1:8000/user/login)
-- **Admin:** [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
+Run the tests with `python manage.py test`.
 
----
+## Environment variables
 
-## 📂 Estrutura do Projeto
+Template in [`.env.example`](.env.example).
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Django secret key. **Always set it in production** |
+| `DEBUG` | `True` only for local development (default `False`) |
+| `DATABASE_URL` | database connection. Falls back to local SQLite when empty |
+| `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` | admin user created on deploy when a password is set |
+
+## Deploy (Render)
+
+`build.sh` installs the dependencies, collects static files, runs the migrations and creates the admin user if none exists. Point the Render build command at it, start the app with Gunicorn and set the variables above. The compiled `static/css/output.css` is committed on purpose, because the build does not run Tailwind.
+
+## Project structure
 
 ```text
 url-shortner/
-│
-├── shortner/               # App de gerenciamento e redirecionamento de URLs
-│   ├── models.py           # Modelo da entidade Url
-│   ├── views.py            # Regras de negócio (CRUD e redirecionamento)
-│   ├── forms.py            # Formulário de criação/edição da URL
-│   ├── urls.py             # Rotas do encurtador
-│   └── templates/          # Templates HTML do app shortner
-│
-├── users/                  # App de autenticação e contas de usuário
-│   ├── views.py            # Registro e logout
-│   ├── urls.py             # Rotas de login, logout e registro
-│   └── templates/          # Templates HTML do app users
-│
-├── url_shortner/           # Configuração principal do Django
-│   ├── settings.py         # Configurações do projeto
-│   ├── urls.py             # Roteador central de URLs
-│   └── wsgi.py / asgi.py   # Pontos de entrada para servidores
-│
-├── theme/
-│   └── input.css           # Arquivo base com Tailwind e DaisyUI
-├── static/
-│   └── css/output.css      # CSS compilado e servido estaticamente
-│
-├── db.sqlite3              # Banco de dados local SQLite
-├── manage.py               # Utilitário de linha de comando do Django
-├── package.json            # Configurações e scripts npm (Tailwind)
-├── requirements.txt        # Dependências do Python
-└── README.md               # Documentação do projeto
+├── shortner/        # links app: model, views (CRUD and redirect), forms, templates, tests
+├── users/           # accounts app: sign up, login, logout, templates, tests
+├── url_shortner/    # Django project settings and root URLs
+├── theme/input.css  # Tailwind and DaisyUI source
+├── static/css/      # compiled CSS (output.css)
+├── build.sh         # build script used on Render
+└── manage.py
 ```
 
----
+## Scripts (`package.json`)
 
-## 📜 Scripts Disponíveis (`package.json`)
-
-| Comando | Descrição |
-| --- | --- |
-| `npm run dev` | Inicia o servidor Django (`python ./manage.py runserver`) |
-| `npm run dev:css` | Compila o Tailwind CSS em modo de monitoramento contínuo (`--watch`) |
-| `npm run build:css` | Compila e minifica o CSS para produção |
+| Command | Description |
+|---|---|
+| `npm run dev` | starts the Django server |
+| `npm run dev:css` | compiles Tailwind in watch mode |
+| `npm run build:css` | compiles and minifies the CSS for production |
